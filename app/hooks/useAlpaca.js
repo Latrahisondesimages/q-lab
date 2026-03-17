@@ -136,3 +136,16 @@ export async function fetchSnapshot(symbol) {
 
   return response.json();
 }
+
+
+export async function fetchLatestPrice(symbol) {
+  const url = `https://data.alpaca.markets/v2/stocks/${symbol}/trades/latest`;
+  const res = await fetch(url, {
+    headers: {
+      "APCA-API-KEY-ID": process.env.NEXT_PUBLIC_ALPACA_KEY,
+      "APCA-API-SECRET-KEY": process.env.NEXT_PUBLIC_ALPACA_SECRET,
+    },
+  });
+  const data = await res.json();
+  return data.trade?.p || null;
+}

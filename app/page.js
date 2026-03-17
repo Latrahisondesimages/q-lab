@@ -62,10 +62,10 @@ const SYMBOLS = {
   AVGO: { base: 228.40, vol: 0.9,  drift: 0.003 },
 };
 
-function useRealtimePrice(sym, intervalMs = 1000) {
+function useRealtimePrice(sym, intervalMs = 1000, basePrice) {
   const [history, setHistory] = useState(() => {
     const cfg = SYMBOLS[sym];
-    let p = cfg.base - cfg.vol * 30;
+    let p = (basePrice || cfg.base) - cfg.vol * 30;
     return Array.from({ length: 60 }, (_, i) => {
       p += cfg.drift + (Math.random() - 0.48) * cfg.vol;
       return { t: i, p: Math.round(p * 100) / 100, v: Math.floor(Math.random() * 500000 + 100000) };
@@ -229,6 +229,7 @@ const STRATS = [
 export default function App() {
   // ── 1. 모든 useState를 여기에 먼저 ──
   const [mounted, setMounted] = useState(false);
+  const initialPrices = useInitialPrices();
   const [now, setNow] = useState(new Date());
   const [sel, setSel] = useState(0);
   const [tradeLog, setTradeLog] = useState([]);
@@ -243,14 +244,23 @@ export default function App() {
   // ── 2. 모든 useRealtimePrice를 여기에 ──
   const alpacaSymbols = ["QQQ","NVDA","AAPL","MSFT","GOOGL","META","AMZN","AVGO"];
   const { prices: alpacaPrices, connected: alpacaConnected } = useAlpacaRealtime(alpacaSymbols);
-  const qqqH = useRealtimePrice("QQQ", 1200);
-  const nvdaH = useRealtimePrice("NVDA", 1500);
-  const aaplH = useRealtimePrice("AAPL", 1800);
-  const msftH = useRealtimePrice("MSFT", 1600);
-  const googlH = useRealtimePrice("GOOGL", 1700);
-  const metaH = useRealtimePrice("META", 1400);
-  const amznH = useRealtimePrice("AMZN", 1900);
-  const avgoH = useRealtimePrice("AVGO", 2000);
+  const qqqBase = initialPrices?.QQQ || SYMBOLS.QQQ.base;
+  const nvdaBase = initialPrices?.NVDA || SYMBOLS.NVDA.base;
+  const aaplBase = initialPrices?.AAPL || SYMBOLS.AAPL.base;
+  const msftBase = initialPrices?.MSFT || SYMBOLS.MSFT.base;
+  const googlBase = initialPrices?.GOOGL || SYMBOLS.GOOGL.base;
+  const metaBase = initialPrices?.META || SYMBOLS.META.base;
+  const amznBase = initialPrices?.AMZN || SYMBOLS.AMZN.base;
+  const avgoBase = initialPrices?.AVGO || SYMBOLS.AVGO.base;
+
+  const qqqH = useRealtimePrice("QQQ", 1200, qqqBase);
+  const nvdaH = useRealtimePrice("NVDA", 1500, nvdaBase);
+  const aaplH = useRealtimePrice("AAPL", 1800, aaplBase);
+  const msftH = useRealtimePrice("MSFT", 1600, msftBase);
+  const googlH = useRealtimePrice("GOOGL", 1700, googlBase);
+  const metaH = useRealtimePrice("META", 1400, metaBase);
+  const amznH = useRealtimePrice("AMZN", 1900, amznBase);
+  const avgoH = useRealtimePrice("AVGO", 2000, avgoBase);
 
   // ── 3. 모든 useMemo를 여기에 ──
   const livePrices = useMemo(() => ({
