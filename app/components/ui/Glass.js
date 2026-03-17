@@ -1,16 +1,12 @@
 "use client";
-import { C, R } from "../../lib/tokens";
+import { C } from "../../lib/tokens";
 
-export default function Glass({ children, style, onClick }) {
+export default function Label({ children, style }) {
   return (
-    <div onClick={onClick} style={{
-      background: C.glass.fill,
-      backdropFilter: C.blur,
-      WebkitBackdropFilter: C.blur,
-      boxShadow: C.glass.shadow,
-      borderRadius: R.lg,
-      border: `0.5px solid ${C.sepLight}`,
-      ...style,
-    }}>{children}</div>
+    <span style={{
+      fontSize: 13, fontWeight: 600, color: C.lp, fontFamily: C.font,
+      letterSpacing: -0.08,
+      ...style
+    }}>{children}</span>
   );
 }

@@ -1,43 +1,46 @@
 "use client";
 import { useEffect, useRef } from "react";
 
-/*
- * TradingView Technical Analysis 게이지
- * 매수 / 중립 / 매도 자동 분석
- * RSI, MACD, 스토캐스틱, 이동평균 등 종합
- */
-export default function TechnicalWidget({ symbol = "NASDAQ:QQQ" }) {
+export default function TechnicalWidget({ symbol = "QQQ" }) {
   const containerRef = useRef(null);
 
   useEffect(() => {
-    if (containerRef.current) {
-      containerRef.current.innerHTML = "";
-    }
-
-    const script = document.createElement("script");
-    script.src = "https://s3.tradingview.com/external-embedding/embed-widget-technical-analysis.js";
-    script.async = true;
-    script.innerHTML = JSON.stringify({
-      interval: "15m",
-      width: "100%",
-      isTransparent: true,
-      height: "100%",
-      symbol: symbol.includes(":") ? symbol : `NASDAQ:${symbol}`,
-      showIntervalTabs: true,
-      displayMode: "multiple",
-      locale: "kr",
-      colorTheme: "light",
-    });
+    const container = containerRef.current;
+    if (!container) return;
+    container.innerHTML = "";
 
     const widgetDiv = document.createElement("div");
     widgetDiv.className = "tradingview-widget-container__widget";
     widgetDiv.style.height = "100%";
+    widgetDiv.style.width = "100%";
+    container.appendChild(widgetDiv);
 
-    containerRef.current.appendChild(widgetDiv);
-    containerRef.current.appendChild(script);
+    const script = document.createElement("script");
+    script.type = "text/javascript";
+    script.async = true;
+    script.src = "https://s3.tradingview.com/external-embedding/embed-widget-technical-analysis.js";
+
+    const tvSymbol = symbol.includes(":") ? symbol : `NASDAQ:${symbol}`;
+    script.textContent = JSON.stringify({
+      interval: "15m",
+      width: "100%",
+      height: "100%",
+      isTransparent: true,
+      symbol: tvSymbol,
+      showIntervalTabs: true,
+      displayMode: "single",
+      locale: "kr",
+      colorTheme: "light",
+    });
+
+    container.appendChild(script);
+    return () => { if (container) container.innerHTML = ""; };
   }, [symbol]);
 
   return (
-    <div ref={containerRef} style={{ height: "100%", width: "100%" }} />
+    <div style={{ height: "100%", width: "100%", display: "flex", flexDirection: "column" }}>
+      <div style={{ padding: "8px 12px", fontSize: 13, fontWeight: 600, flexShrink: 0 }}>매수/매도 · {symbol}</div>
+      <div ref={containerRef} style={{ flex: 1, minHeight: 0 }} />
+    </div>
   );
 }

@@ -1,47 +1,51 @@
 "use client";
-import { useState, useEffect } from "react";
-import { useAI } from "../../hooks/useAI";
-import Label from "../ui/Label";
-import { C, S } from "../../lib/tokens";
+import { useEffect, useRef, memo } from "react";
 
 /*
- * 뉴스 위젯
- * 선택된 종목의 최근 뉴스를 AI가 요약
+ * TradingView 뉴스 타임라인
+ * AI 없이 작동. 심볼 바뀌면 뉴스도 바뀜.
  */
-export default function NewsWidget({ symbol }) {
-  const { analyzeNews, loading } = useAI();
-  const [news, setNews] = useState(null);
-  const [newsSymbol, setNewsSymbol] = useState(null);
+const NewsWidget = memo(function NewsWidget({ symbol = "QQQ" }) {
+  const containerRef = useRef(null);
 
-  // 종목이 바뀌면 자동으로 뉴스 로드
   useEffect(() => {
-    if (symbol && symbol !== newsSymbol) {
-      analyzeNews(symbol).then(result => {
-        setNews(result);
-        setNewsSymbol(symbol);
-      });
-    }
+    const container = containerRef.current;
+    if (!container) return;
+
+    container.innerHTML = "";
+
+    const widgetDiv = document.createElement("div");
+    widgetDiv.className = "tradingview-widget-container__widget";
+    widgetDiv.style.height = "100%";
+    container.appendChild(widgetDiv);
+
+    const tvSymbol = symbol.includes(":") ? symbol : `NASDAQ:${symbol}`;
+
+    const script = document.createElement("script");
+    script.type = "text/javascript";
+    script.async = true;
+    script.src = "https://s3.tradingview.com/external-embedding/embed-widget-timeline.js";
+    script.textContent = JSON.stringify({
+      feedMode: "symbol",
+      symbol: tvSymbol,
+      isTransparent: true,
+      displayMode: "regular",
+      width: "100%",
+      height: "100%",
+      colorTheme: "light",
+      locale: "kr",
+    });
+
+    container.appendChild(script);
+    return () => { if (container) container.innerHTML = ""; };
   }, [symbol]);
 
   return (
-    <div style={{ height: "100%", display: "flex", flexDirection: "column", padding: S.lg }}>
-      <Label style={{ marginBottom: S.md }}>
-        {symbol ? `${symbol} 뉴스` : "뉴스"}
-      </Label>
+  <div style={{ height: "100%", width: "100%", display: "flex", flexDirection: "column" }}>
+    <div style={{ padding: "8px 12px", fontSize: 13, fontWeight: 600, flexShrink: 0 }}>{symbol} 뉴스</div>
+    <div ref={containerRef} style={{ flex: 1, minHeight: 0 }} />
+  </div>
+);
+});
 
-      <div style={{ flex: 1, overflow: "auto" }}>
-        {loading && <div style={{ fontSize: 11, color: C.lt }}>뉴스 로딩 중...</div>}
-        {!symbol && !loading && (
-          <div style={{ color: C.lt, fontSize: 12, textAlign: "center", padding: S.xl }}>
-            종목을 선택하면 최근 뉴스가 표시됩니다
-          </div>
-        )}
-        {news && !loading && (
-          <div style={{ fontSize: 12, lineHeight: 1.8, color: C.lp, fontFamily: C.font, whiteSpace: "pre-wrap" }}>
-            {news}
-          </div>
-        )}
-      </div>
-    </div>
-  );
-}
+export default NewsWidget;

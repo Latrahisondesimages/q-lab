@@ -1,57 +1,68 @@
 "use client";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, memo } from "react";
 
 /*
  * TradingView Advanced Chart
- * 보유종목 클릭 → symbol이 바뀌면 차트도 바뀜
- * 100+ 기술적 지표 내장, 드로잉 도구 내장
- * 비용: $0
+ * Next.js에서 작동하도록 스크립트 로딩 방식 수정
  */
-export default function ChartWidget({ symbol = "NASDAQ:QQQ" }) {
+const ChartWidget = memo(function ChartWidget({ symbol = "QQQ" }) {
   const containerRef = useRef(null);
+  const scriptRef = useRef(null);
 
   useEffect(() => {
-    // 기존 차트 제거
-    if (containerRef.current) {
-      containerRef.current.innerHTML = "";
-    }
+    const container = containerRef.current;
+    if (!container) return;
 
-    // TradingView 위젯 스크립트 생성
+    // 기존 내용 제거
+    container.innerHTML = "";
+
+    // 위젯 컨테이너
+    const widgetDiv = document.createElement("div");
+    widgetDiv.style.height = "100%";
+    widgetDiv.style.width = "100%";
+    container.appendChild(widgetDiv);
+
+    // TradingView 스크립트
     const script = document.createElement("script");
-    script.src = "https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js";
+    script.type = "text/javascript";
     script.async = true;
-    script.innerHTML = JSON.stringify({
+    script.src = "https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js";
+
+    const tvSymbol = symbol.includes(":") ? symbol : `NASDAQ:${symbol}`;
+
+    script.textContent = JSON.stringify({
       autosize: true,
-      symbol: symbol.includes(":") ? symbol : `NASDAQ:${symbol}`,
+      symbol: tvSymbol,
       interval: "15",
       timezone: "America/New_York",
       theme: "light",
       style: "1",
       locale: "kr",
-      backgroundColor: "rgba(255, 255, 255, 1)",
-      gridColor: "rgba(0, 0, 0, 0.04)",
+      backgroundColor: "rgba(255,255,255,1)",
+      gridColor: "rgba(0,0,0,0.03)",
       allow_symbol_change: true,
       calendar: false,
-      support_host: "https://www.tradingview.com",
-      hide_volume: false,
-      // 기본 지표: MA 20, 50
-      studies: [
-        "MASimple@tv-basicstudies",
-        "RSI@tv-basicstudies",
-        "MACD@tv-basicstudies",
-      ],
+      hide_top_toolbar: false,
+      hide_legend: false,
+      save_image: false,
+      withdateranges: true,
+      studies: ["MASimple@tv-basicstudies"],
     });
 
-    const widgetDiv = document.createElement("div");
-    widgetDiv.className = "tradingview-widget-container__widget";
-    widgetDiv.style.height = "100%";
-    widgetDiv.style.width = "100%";
+    container.appendChild(script);
+    scriptRef.current = script;
 
-    containerRef.current.appendChild(widgetDiv);
-    containerRef.current.appendChild(script);
-  }, [symbol]); // symbol 바뀌면 차트 재생성
+    return () => {
+      if (container) container.innerHTML = "";
+    };
+  }, [symbol]);
 
   return (
-    <div ref={containerRef} style={{ height: "100%", width: "100%" }} />
-  );
-}
+  <div style={{ height: "100%", width: "100%", display: "flex", flexDirection: "column" }}>
+    <div style={{ padding: "8px 12px", fontSize: 13, fontWeight: 600, flexShrink: 0 }}>차트 · {symbol}</div>
+    <div ref={containerRef} style={{ flex: 1, minHeight: 0 }} />
+  </div>
+);
+});
+
+export default ChartWidget;
