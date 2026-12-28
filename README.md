@@ -1,37 +1,84 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Q-Lab
 
-## Getting Started
+![Next.js](https://img.shields.io/badge/Next.js-16.1-000000?style=flat-square&logo=nextdotjs&logoColor=white)
+![React](https://img.shields.io/badge/React-19-61DAFB?style=flat-square&logo=react&logoColor=black)
+![Live Demo](https://img.shields.io/badge/Live_Demo-Vercel-10B981?style=flat-square&logo=vercel&logoColor=white)
+![License](https://img.shields.io/badge/License-MIT-blue?style=flat-square)
 
-First, run the development server:
+**Modular market & quantitative research workspace** built with **Next.js 16** and **React 19**—combining a 12-column drag-and-drop widget grid, live **Alpaca** & **Yahoo Finance** feeds, **TradingView** embedded charts/screeners, portfolio & risk tracking, and **server-side OpenRouter AI financial analysis**.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+Live deployment: **[q-lab-six.vercel.app](https://q-lab-six.vercel.app)**
+
+---
+
+## Architecture
+
+```mermaid
+flowchart LR
+    subgraph UI["12-Column Widget Grid (react-grid-layout)"]
+        Core["Core: Chart · Technical · Portfolio · Search · News"]
+        Tools["Analysis & Tools: AI Analysis · PnL · Risk · Alerts · Screener"]
+    end
+
+    subgraph Hooks["Client State & Data Hooks"]
+        H1["useWidgetLayout / usePortfolio"]
+        H2["useAlpaca / useYahoo / useSearch"]
+        H3["useAI"]
+    end
+
+    subgraph API["Next.js App Router API Routes"]
+        AI["/api/ai<br/>Server-side OpenRouter Proxy"]
+        Yahoo["/api/yahoo<br/>Yahoo Finance v8 Proxy"]
+    end
+
+    Core --> Hooks
+    Tools --> Hooks
+    H2 --> Yahoo
+    H3 --> AI
+    Core -.-> TV["TradingView Embeds"]
+    H2 -.-> Alpaca["Alpaca Markets API"]
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+---
 
-You can start editing the page by modifying `app/page.js`. The page auto-updates as you edit the file.
+## Widget Catalog (10 Widgets)
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Widget | Category | Size (Cols) | Purpose |
+| :--- | :--- | :---: | :--- |
+| **Chart** | Core | 6 | Real-time TradingView advanced chart |
+| **Technical** | Core | 3 | Buy/sell technical indicator summary |
+| **Portfolio** | Core | 3 | Holdings & allocation tracker |
+| **Search** | Core | 3 | Equity ticker search & quick lookup |
+| **News** | Core | 6 | Symbol-linked market news timeline |
+| **Alerts** | Tools | 3 | Price movement threshold alerts |
+| **Screener** | Tools | 12 | Full-width multi-factor market screener |
+| **PnL** | Analysis | 3 | Daily profit-and-loss breakdown |
+| **Risk** | Analysis | 3 | Portfolio risk metrics overview |
+| **AI Analysis** | Analysis | 6 | LLM-powered financial statement analysis via `/api/ai` |
 
-## Learn More
+---
 
-To learn more about Next.js, take a look at the following resources:
+## Environment Variables
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Copy `.env.example` to `.env.local` and configure only the feeds you need:
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+| Variable | Scope | Purpose |
+| :--- | :--- | :--- |
+| `OPENROUTER_KEY` | Server-only | API key used exclusively by `app/api/ai/route.js` (never exposed to browser) |
+| `NEXT_PUBLIC_ALPACA_KEY` | Client | Optional Alpaca Market Data API key for live quotes/bars |
+| `NEXT_PUBLIC_ALPACA_SECRET` | Client | Optional Alpaca Market Data API secret |
 
-## Deploy on Vercel
+---
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Quickstart
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
-# q-lab
+```bash
+npm install
+cp .env.example .env.local
+npm run dev
+# Open http://localhost:3000
+```
+
+## License
+
+MIT © 2026 Latrahisondesimages
